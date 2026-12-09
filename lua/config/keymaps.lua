@@ -45,6 +45,28 @@ vim.keymap.set({ "n", "t" }, "<leader>ac", function()
   })
 end, { desc = "Toggle Copilot CLI (right side)" })
 
+vim.keymap.set({ "n", "t" }, "<leader>ag", function()
+  if vim.fn.executable("agy") ~= 1 then
+    vim.notify("Agy CLI was not found in PATH", vim.log.levels.ERROR)
+    return
+  end
+
+  Snacks.terminal({ "agy" }, {
+    cwd = LazyVim.root(),
+    count = 1,
+    interactive = true,
+    win = {
+      style = "terminal",
+      position = "right",
+      width = 0.4,
+      height = 0,
+      enter = true,
+      backdrop = false,
+      wo = { winbar = " Agy " },
+    },
+  })
+end, { desc = "Toggle Agy CLI (right side)" })
+
 vim.keymap.set("n", "s", "s", { noremap = true })
 vim.keymap.set("n", "S", "S", { noremap = true })
 vim.keymap.set("v", "s", "s", { noremap = true })
