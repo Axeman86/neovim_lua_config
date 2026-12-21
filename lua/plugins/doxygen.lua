@@ -1,44 +1,37 @@
--- DoxygenToolkit plugin configuration
--- Dox to generate doxygen comment,
--- Dox! to update doxygen comment,
--- DoxLic to generate license comment,
--- DoxAuthor to generate author comment
-
-vim.g.DoxygenToolkit_commentType = 1
-vim.g.DoxygenToolkit_briefTag_funcName = "yes"
-vim.g.doxygen_enhanced_color = 1
-
-vim.g.DoxygenToolkit_authorName = "Albert"
-
-vim.g.DoxygenToolkit_licenseBrief = "Apache License 2.0"
-vim.g.DoxygenToolkit_licenseTag = table.concat({
-  "",
-  "    Copyright (c) 2026 SmartHome LLC.",
-  "    All rights reserved.",
-  "",
-  '    Licensed under the Apache License, Version 2.0 (the "License");',
-  "    you may not use this file except in compliance with the License.",
-  "    You may obtain a copy of the License at",
-  "",
-  "        http://www.apache.org/licenses/LICENSE-2.0",
-  "",
-  "    Unless required by applicable law or agreed to in writing, software",
-  '    distributed under the License is distributed on an "AS IS" BASIS,',
-  "    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
-  "    See the License for the specific language governing permissions and",
-  "    limitations under the License.",
-}, "\r")
-
 return {
   {
     "babaybus/DoxygenToolkit.vim",
+    branch = "master",
+    init = function()
+      vim.g.DoxygenToolkit_commentType = "C"
+      vim.g.DoxygenToolkit_briefTag_funcName = "yes"
+      vim.g.DoxygenToolkit_authorName = "Albert"
+      vim.g.doxygen_enhanced_color = 1
+    end,
     config = function()
-      vim.cmd([[
-                augroup DoxAuthorOnNewFile
-                    autocmd!
-                    autocmd BufNewFile *.cpp,*.cc,*.c,*.h,*.hpp :DoxLic
-                augroup END
-            ]])
+      if vim.fn.exists(":DoxLic") ~= 2 then
+        vim.notify("DoxLic unavailable. Run :Lazy update DoxygenToolkit.vim", vim.log.levels.WARN)
+        return
+      end
+
+      -- The license includes its own // markers. Keep /** ... */ for :Dox.
+      vim.g.DoxygenToolkit_startCommentBlock = ""
+      vim.g.DoxygenToolkit_interCommentBlock = ""
+      vim.g.DoxygenToolkit_endCommentBlock = ""
+      vim.g.DoxygenToolkit_licenseTag = table.concat({
+        "// THIS FILE IS PART OF XLEAN.AI xLeanOS PROJECT",
+        "//",
+        "// It is prohibited to use it for other business",
+        "// activities before it is allowed.",
+        "//",
+        "// Copyright (c) 2026 xLean Robotics Co., Ltd.",
+      }, "\r")
+
+      vim.api.nvim_create_autocmd("BufNewFile", {
+        group = vim.api.nvim_create_augroup("DoxLicenseOnNewFile", { clear = true }),
+        pattern = { "*.cpp", "*.cc", "*.c", "*.h", "*.hpp" },
+        command = "DoxLic",
+      })
     end,
   },
 }

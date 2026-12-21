@@ -26,6 +26,9 @@ vim.api.nvim_create_autocmd("FileType", {
     }
 
     local function insert_commit_prefix()
+      -- Leaving the picker can move the cursor one character to the left.
+      local row, column = unpack(vim.api.nvim_win_get_cursor(0))
+      local at_end = column == #vim.api.nvim_get_current_line()
       vim.ui.select(commit_types, {
         prompt = "Conventional Commit type",
         format_item = function(item)
@@ -37,22 +40,22 @@ vim.api.nvim_create_autocmd("FileType", {
         end
 
         vim.ui.input({ prompt = "Scope（可留空）: " }, function(scope)
-          if scope == nil then
+          if scope == nil or vim.api.nvim_get_current_buf() ~= event.buf then
             return
           end
 
           scope = vim.trim(scope)
           local prefix = scope == "" and (item.name .. ": ") or (item.name .. "(" .. scope .. "): ")
-          local row, column = unpack(vim.api.nvim_win_get_cursor(0))
           vim.api.nvim_buf_set_text(event.buf, row - 1, column, row - 1, column, { prefix })
           vim.api.nvim_win_set_cursor(0, { row, column + #prefix })
-          vim.cmd.startinsert()
+          vim.cmd.startinsert({ bang = at_end })
         end)
       end)
     end
 
     local function insert_commit_help()
-      local lines = vim.api.nvim_buf_get_lines(event.buf, 0, math.min(10, vim.api.nvim_buf_line_count(event.buf)), false)
+      local lines =
+        vim.api.nvim_buf_get_lines(event.buf, 0, math.min(10, vim.api.nvim_buf_line_count(event.buf)), false)
       for _, line in ipairs(lines) do
         if line == "# Conventional Commits: type(scope): subject" then
           vim.notify("Conventional Commits 提示已存在", vim.log.levels.INFO)

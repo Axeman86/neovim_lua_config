@@ -66,8 +66,3 @@ vim.keymap.set({ "n", "t" }, "<leader>ag", function()
     },
   })
 end, { desc = "Toggle Agy CLI (right side)" })
-
-vim.keymap.set("n", "s", "s", { noremap = true })
-vim.keymap.set("n", "S", "S", { noremap = true })
-vim.keymap.set("v", "s", "s", { noremap = true })
-vim.keymap.set("v", "S", "S", { noremap = true })
