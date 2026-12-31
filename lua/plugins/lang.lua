@@ -2,6 +2,10 @@ local markdownlint_args = { "--config", vim.fs.joinpath(vim.fn.stdpath("config")
 
 return {
   {
+    "mason-org/mason.nvim",
+    opts = { ensure_installed = { "rust-analyzer" } },
+  },
+  {
     "neovim/nvim-lspconfig",
     opts = {
       servers = {
